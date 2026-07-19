@@ -1,0 +1,220 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Montserrat', 'Inter', sans-serif;
+    background-color: #fcfdff;
+    color: #101b37;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.container {
+    max-width: 1200px;
+    width: 100%;
+}
+
+header {
+    margin-bottom: 40px;
+    border-bottom: 2px dashed rgba(16, 27, 55, 0.1); 
+    padding-bottom: 20px;
+}
+
+header h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #101b37;
+    letter-spacing: -0.5px;
+}
+
+header h1::after {
+    content: ' ✨'; 
+    font-size: 24px;
+}
+
+header p.subtitulo {
+    color: #5c6784;
+    font-size: 15px;
+    margin-top: 5px;
+}
+
+.conteudo-painel {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 40px;
+}
+
+.card-formulario, .area-tabela {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(16, 27, 55, 0.03); 
+    border: 1px solid rgba(16, 27, 55, 0.05);
+}
+
+.card-formulario {
+    height: fit-content;
+    position: sticky;
+    top: 20px; 
+}
+
+h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 25px;
+    color: #101b37;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-grupo {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-grupo label {
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 8px;
+    color: #5c6784;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.form-grupo input, .form-grupo select {
+    padding: 12px 16px;
+    border: 1px solid rgba(16, 27, 55, 0.15);
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: #ffffff;
+    color: #101b37;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-grupo input:focus, .form-grupo select:focus {
+    outline: none;
+    border-color: #ff3377; 
+    box-shadow: 0 0 0 4px rgba(255, 51, 119, 0.15);
+}
+
+.btn-cadastrar {
+    background-color: #ff3377; 
+    color: #ffffff;
+    border: none;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(255, 51, 119, 0.2);
+}
+
+.btn-cadastrar:hover {
+    background-color: #e02262;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 15px rgba(255, 51, 119, 0.3);
+}
+
+.btn-cadastrar:active {
+    transform: translateY(1px);
+}
+
+.area-tabela {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th {
+    background-color: rgba(16, 27, 55, 0.02);
+    color: #101b37;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 16px;
+    border-bottom: 2px solid rgba(16, 27, 55, 0.08);
+}
+
+td {
+    padding: 16px;
+    border-bottom: 1px solid rgba(16, 27, 55, 0.05);
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+tr:hover td {
+    background-color: rgba(16, 27, 55, 0.01);
+}
+
+td img {
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid rgba(16, 27, 55, 0.08);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: block;
+}
+
+td:nth-child(4) {
+    font-weight: 500;
+    color: #5c6784;
+}
+
+td:nth-child(3) {
+    font-weight: 600;
+    color: #101b37;
+}
+
+.btn-editar, .btn-excluir, td button {
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-right: 6px;
+}
+
+td button:first-of-type, .btn-editar {
+    background-color: rgba(16, 27, 55, 0.06);
+    color: #101b37;
+}
+
+td button:first-of-type:hover, .btn-editar:hover {
+    background-color: #101b37;
+    color: #ffffff;
+}
+
+td button:last-of-type, .btn-excluir {
+    background-color: #fff0f1;
+    color: #df2030;
+}
+
+td button:last-of-type:hover, .btn-excluir:hover {
+    background-color: #df2030;
+    color: #ffffff;
+}
+
+
+@media (max-width: 950px) {
+    .conteudo-painel {
+        grid-template-columns: 1fr;
+    }
+    
+    .card-formulario {
+        position: relative;
+        top: 0;
+    }
+}

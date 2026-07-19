@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sonho de Pijamas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: #fcfdff; color: #101b37; padding-bottom: 60px; }
+
+        header {
+            position: fixed; top: 0; left: 0; width: 100%; height: 80px;
+            background: rgba(252, 253, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 5%;
+            box-shadow: 0 4px 30px rgba(16, 27, 55, 0.02); z-index: 999; border-bottom: 1px solid rgba(16, 27, 55, 0.05);
+        }
+        .logo { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 22px; color: #101b37; }
+        nav { display: flex; gap: 25px; }
+        nav a { text-decoration: none; color: #101b37; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; transition: .3s; }
+        nav a:hover { color: #dfb86c; opacity: 1; }
+
+        .hero { min-height: 90vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; padding: 120px 5% 60px; background: linear-gradient(135deg, #101b37 0%, #1a2a52 100%); color: white; }
+        .hero-conteudo h1 { font-size: 56px; line-height: 1.15; font-family: 'Montserrat', sans-serif; font-weight: 800; margin-bottom: 20px; }
+        .hero-conteudo p { font-size: 18px; line-height: 1.6; font-weight: 300; opacity: .85; max-width: 500px; margin-bottom: 35px; }
+        .botao { display: inline-block; padding: 16px 36px; background: #dfb86c; color: #101b37; border-radius: 50px; text-decoration: none; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 8px 25px rgba(223, 184, 108, 0.25); transition: transform 0.3s, background 0.3s; }
+        .botao:hover { background: #f4ce84; transform: translateY(-3px); }
+        .hero-imagem img { width: 100%; max-height: 65vh; object-fit: cover; border-radius: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+    
+        .container { width: 90%; max-width: 1200px; margin: auto; padding: 80px 0 40px; }
+        .titulo { font-size: 36px; margin-bottom: 40px; font-family: 'Montserrat', sans-serif; font-weight: 700; position: relative; }
+        .titulo::after { content: ''; position: absolute; left: 0; bottom: -8px; width: 40px; height: 4px; background: #dfb86c; border-radius: 2px; }
+
+        .busca-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; gap: 20px; flex-wrap: wrap; }
+        .campo-busca { padding: 14px 24px; border-radius: 30px; border: 1px solid rgba(16, 27, 55, 0.1); background: #f4f8fc; width: 100%; max-width: 360px; font-size: 15px; outline: none; font-family: inherit; transition: border 0.3s; }
+        .campo-busca:focus { border-color: #dfb86c; }
+        .filtros { display: flex; gap: 12px; flex-wrap: wrap; }
+        .filtro { padding: 12px 24px; background: #f4f8fc; border-radius: 30px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 13px; color: #101b37; transition: .3s; border: 1px solid transparent; }
+        .filtro.ativo, .filtro:hover { background: #dfb86c; border-color: #dfb86c; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 30px; }
+        .card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(16, 27, 55, 0.02); border: 1px solid rgba(16, 27, 55, 0.05); display: flex; flex-direction: column; transition: transform .3s, box-shadow .3s; }
+        .card.escondido { display: none !important; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(16, 27, 55, 0.06); }
+        .card img { width: 100%; height: 240px; object-fit: cover; display: block; }
+        .info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; gap: 12px; }
+        .info h3 { font-size: 15px; font-family: 'Montserrat', sans-serif; font-weight: 600; color: #101b37; line-height: 1.4; }
+        .preco { font-size: 18px; font-weight: 700; font-family: 'Montserrat', sans-serif; color: #101b37; }
+        .add-bag { width: 100%; background: #101b37; color: white; padding: 12px; border-radius: 30px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border: none; cursor: pointer; transition: .3s; }
+        .add-bag:hover { background: #dfb86c; color: #101b37; }
+
+        .contato-wrapper { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 30px; }
+        .contato-info { background: white; padding: 40px; border-radius: 24px; box-shadow: 0 4px 20px rgba(16, 27, 55, 0.02); border: 1px solid rgba(16, 27, 55, 0.04); }
+        .contato-info h3 { font-family: 'Montserrat', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 12px; color: #101b37; }
+        .contato-info p { font-size: 15px; line-height: 1.6; color: #50586c; margin-bottom: 30px; }
+        .contato-links { display: flex; flex-direction: column; gap: 16px; }
+        .contato-item { display: flex; align-items: center; gap: 16px; background: #f4f8fc; padding: 16px 20px; border-radius: 16px; transition: transform 0.3s; }
+        .contato-item:hover { transform: translateX(4px); }
+        .contato-item .icon { font-size: 20px; background: #dfb86c; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: #101b37; flex-shrink: 0; }
+        .contato-texto strong { display: block; font-family: 'Montserrat', sans-serif; font-size: 13px; text-transform: uppercase; color: #101b37; margin-bottom: 2px; }
+        .contato-texto a, .contato-texto span { text-decoration: none; color: #101b37; font-weight: 600; font-size: 15px; }
+        .contato-texto a:hover { color: #dfb86c; }
+        .contato-lateral { background: #101b37; color: white; padding: 40px; border-radius: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+        .contato-lateral h3 { font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 700; color: #dfb86c; margin-bottom: 20px; }
+        .horarios li { font-size: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 8px; }
+        .horarios li span { font-weight: 600; }
+        .mensagem-carinho { font-family: 'Montserrat', sans-serif; font-size: 14px; font-style: italic; line-height: 1.6; color: rgba(255, 255, 255, 0.85); border-left: 3px solid #dfb86c; padding-left: 15px; margin-top: 30px; }
+
+        .sacola-bar { position: fixed; bottom: -120px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 580px; background: #101b37; color: white; border-radius: 30px; padding: 16px 28px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.3); z-index: 1000; transition: bottom .4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .sacola-bar.active { bottom: 20px; }
+        .sacola-info h4 { font-family: 'Montserrat', sans-serif; font-size: 15px; font-weight: 600; }
+        .sacola-info p { font-size: 18px; font-weight: 700; color: #dfb86c; margin: 2px 0; }
+        .limpar-sacola { background: transparent; border: none; color: white; text-decoration: underline; cursor: pointer; font-size: 12px; opacity: 0.6; }
+        .btn-finalizar { background: #dfb86c; color: #101b37; border: none; padding: 14px 24px; border-radius: 30px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: background 0.3s; }
+        .btn-finalizar:hover { background: #f4ce84; }
+
+        footer { background: #101b37; padding: 40px 20px; text-align: center; color: white; margin-top: 60px; }
+        footer h2 { font-family: 'Montserrat', sans-serif; font-size: 20px; margin-bottom: 8px; }
+        footer p { font-size: 13px; opacity: 0.6; }
+
+        @media(max-width: 868px) {
+            header { padding: 0 20px; }
+            .hero { grid-template-columns: 1fr; text-align: center; padding-top: 120px; gap: 30px; }
+            .hero-conteudo h1 { font-size: 38px; }
+            .hero-conteudo p { margin: 0 auto 30px; }
+            .busca-container { flex-direction: column; align-items: stretch; }
+            .campo-busca { max-width: 100%; }
+            .contato-wrapper { grid-template-columns: 1fr; }
+            .sacola-bar { flex-direction: column; text-align: center; gap: 15px; border-radius: 20px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🌙 Sonho de Pijamas</div>
+        <nav>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#contato">Contato</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-conteudo">
+            <h1>Durma melhor.<br>Vista conforto.</h1>
+            <p>Pijamas confortáveis para todas as idades. Confortáveis, delicados e feitos para noites tranquilas.</p>
+            <a class="botao" href="#catalogo">Ver Catálogo</a>
+        </div>
+        <div class="hero-imagem">
+            <img src="foto 01.jpeg" alt="Pijama Confortável" onerror="this.src='https://via.placeholder.com/500x500?text=Sonho+de+Pijamas'">
+        </div>
+    </section>
+
+    <section class="container" id="catalogo">
+        <h2 class="titulo">Catálogo</h2>
+        
+        <div class="busca-container">
+            <input type="text" id="campo-busca" class="campo-busca" placeholder="Pesquisar pijamas..." onkeyup="filtrarProdutosLocalmente()">
+            
+            <div class="filtros">
+                <div class="filtro ativo" onclick="filtrarCategoria('todos', this)">Todos</div>
+                <div class="filtro" onclick="filtrarCategoria('feminino', this)">Feminino</div>
+                <div class="filtro" onclick="filtrarCategoria('infantil', this)">Infantil</div>
+            </div>
+        </div>
+
+        <div class="grid" id="grid-produtos">
+            <p style="text-align: center; grid-column: 1/-1; opacity: 0.6; padding: 40px 0;">Carregando peças lindas...</p>
+        </div>
+    </section>
+
+    <section class="container" id="contato">
+        <h2 class="titulo">Contato</h2>
+        
+        <div class="contato-wrapper">
+            <div class="contato-info">
+                <h3>Fale Conosco</h3>
+                <p>Tem dúvidas sobre tamanhos, tecidos ou quer fazer uma encomenda personalizada? Fale com a gente diretamente pelos nossos canais oficiais de atendimento!</p>
+                
+                <div class="contato-links">
+                    <div class="contato-item">
+                        <div class="icon">📱</div>
+                        <div class="contato-texto">
+                            <strong>WhatsApp Oficial</strong>
+                            <a href="https://wa.me/5585987425849" target="_blank">(85) 98742-5849</a>
+                        </div>
+                    </div>
+
+                    <div class="contato-item">
+                        <div class="icon">📸</div>
+                        <div class="contato-texto">
+                            <strong>Siga no Instagram</strong>
+                            <a href="https://www.instagram.com/sonhodepijam_?igsh=MXVzcxcxN283OTV3NQ==" target="_blank">@sonhodepijam_</a>
+                        </div>
+                    </div>
+
+                    <div class="contato-item">
+                        <div class="icon">📍</div>
+                        <div class="contato-texto">
+                            <strong>Localização</strong>
+                            <span style="display: block; font-size: 14px; font-weight: 400; color: #50586c;">Av. Tenente José Newton, Messejana - Fortaleza</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="contato-lateral">
+                <div>
+                    <h3>Horário de Atendimento</h3>
+                    <ul class="horarios">
+                        <li>Segunda a Sexta <span>09h às 18h</span></li>
+                        <li>Sábado e Domingo <span>Entregas Online</span></li>
+                    </ul>
+                </div>
+                <div class="mensagem-carinho">
+                    "Feito com carinho e embalado com cheirinho de sonho. Pronta para ter a sua melhor noite de sono?" 😴💤
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="sacola-bar" id="sacola">
+        <div class="sacola-info">
+            <h4 id="itens-qtd">Sacola: 0 item</h4>
+            <p id="total-preco">R$ 0,00</p>
+            <button class="limpar-sacola" onclick="limparCarrinho()">Esvaziar sacola</button>
+        </div>
+        <button class="btn-finalizar" onclick="enviarPedidoWhatsApp()">
+            🛒 Finalizar via WhatsApp
+        </button>
+    </div>
+
+    <footer>
+        <h2>🌙 Sonho de Pijamas</h2>
+        <p>&copy; 2026 Sonho de Pijamas. Todos os direitos reservados. Feito com amor e conforto.</p>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = "https://enzcxrxvllzybdildypc.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_BNCor3Ox8vbZstcZQ4Y-Fw_JVKfsSIa";
+        const TELEFONE_WHATSAPP = "5585987425849"; 
+        
+         supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        var carrinho = [];
+        var filtroCategoriaAtual = 'todos';
+
+        document.addEventListener("DOMContentLoaded", carregarProdutosDoSupabase);
+
+        async function carregarProdutosDoSupabase() {
+            const grid = document.getElementById('grid-produtos');
+            
+            try {
+                let { data: pijamas, error } = await supabase
+                    .from('Produtos')
+                    .select('*')
+                    .order('id', { ascending: true });
+
+                if (error) throw error;
+
+                if (!pijamas || pijamas.length === 0) {
+                    grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; opacity: 0.6;">Nenhum pijama cadastrado no banco ainda.</p>';
+                    return;
+                }
+
+                grid.innerHTML = '';
+
+                pijamas.forEach(pijama => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.setAttribute("data-name", pijama.nome.toLowerCase());
+                    card.setAttribute("data-category", (pijama.categoria || 'geral').toLowerCase());
+
+                    card.innerHTML = `
+                        <img src="${pijama.imagem}" alt="${pijama.nome}" onerror="this.src='https://picsum.photos/220/240'">
+                        <div class="info">
+                            <h3>${pijama.nome}</h3>
+                            <div class="preco">R$ ${pijama.preco.toFixed(2).replace('.', ',')}</div>
+                            <button class="add-bag" onclick="adicionarAoCarrinho('${pijama.nome}', ${pijama.preco})">Adicionar à Sacola</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+            } catch (err) {
+                console.error("Erro ao carregar do Supabase:", err);
+                grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: red;">Não foi possível carregar os produtos. Verifique se a tabela foi criada no SQL Editor.</p>';
+            }
+        }
+
+        function adicionarAoCarrinho(nome, preco) {
+            var itemExistente = null;
+            for (var i = 0; i < carrinho.length; i++) {
+                if (carrinho[i].nome === nome) {
+                    itemExistente = carrinho[i];
+                    break;
+                }
+            }
+            if (itemExistente) { 
+                itemExistente.quantidade += 1; 
+            } else { 
+                carrinho.push({ nome: nome, preco: Number(preco), quantidade: 1 }); 
+            }
+            atualizarInterfaceSacola();
+        }
+
+        function atualizarInterfaceSacola() {
+            var sacola = document.getElementById('sacola');
+            var itensQtd = document.getElementById('itens-qtd');
+            var totalPreco = document.getElementById('total-preco');
+            
+            if (carrinho.length === 0) { 
+                sacola.classList.remove('active'); 
+                return; 
+            }
+            
+            var totalItens = 0;
+            var valorTotal = 0;
+            for (var i = 0; i < carrinho.length; i++) {
+                totalItens += carrinho[i].quantidade;
+                valorTotal += (carrinho[i].preco * carrinho[i].quantidade);
+            }
+            
+            var textoItem = totalItens === 1 ? 'item' : 'itens';
+            itensQtd.innerText = 'Sacola: ' + totalItens + ' ' + textoItem;
+            totalPreco.innerText = 'R$ ' + valorTotal.toFixed(2).replace('.', ',');
+            sacola.classList.add('active');
+        }
+
+        function limparCarrinho() { 
+            carrinho = []; 
+            atualizarInterfaceSacola(); 
+        }
+
+        function enviarPedidoWhatsApp() {
+            if (carrinho.length === 0) return;
+            
+            var mensagem = "Olá, Sonho de Pijamas! Gostaria de encomendar os seguintes produtos:\n\n";
+            var valorTotal = 0;
+            
+            for (var i = 0; i < carrinho.length; i++) {
+                var item = carrinho[i];
+                valorTotal += item.preco * item.quantidade;
+                mensagem += "🔹 *" + item.quantidade + "x* " + item.nome + " - R$ " + item.preco.toFixed(2).replace('.', ',') + " cada\n";
+            }
+            
+            mensagem += "\n*Total do Pedido:* R$ " + valorTotal.toFixed(2).replace('.', ',') + "\n\nPode me ajudar a finalizar a compra?";
+            window.open("https://wa.me/" + TELEFONE_WHATSAPP + "?text=" + encodeURIComponent(mensagem), '_blank');
+        }
+
+        function filtrarProdutosLocalmente() {
+            var termoBusca = document.getElementById('campo-busca').value.toLowerCase().trim();
+            var cards = document.querySelectorAll('.card');
+
+            cards.forEach(function(card) {
+                var titulo = card.getAttribute('data-name');
+                var categoriaCard = card.getAttribute('data-category');
+
+                var bateBusca = titulo.indexOf(termoBusca) !== -1;
+                var bateCategoria = (filtroCategoriaAtual === 'todos' || categoriaCard === filtroCategoriaAtual);
+
+                if (bateBusca && bateCategoria) {
+                    card.classList.remove('escondido');
+                } else {
+                    card.classList.add('escondido');
+                }
+            });
+        }
+
+        function filtrarCategoria(categoria, elementoBotao) {
+            document.querySelectorAll('.filtro').forEach(function(b) {
+                b.classList.remove('ativo');
+            });
+            if (elementoBotao) elementoBotao.classList.add('ativo');
+            
+            filtroCategoriaAtual = categoria.toLowerCase().trim();
+            filtrarProdutosLocalmente();
+        }
+    </script>
+</body>
+</html>
